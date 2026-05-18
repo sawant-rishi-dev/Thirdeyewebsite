@@ -17,6 +17,7 @@ import profilePic from "@/assets/profile.jpg";
 import catalystPic from "@/assets/catalyst.jpg";
 import indiiaiPic from "@/assets/indiiai.jpg";
 import yuvaiPic from "@/assets/yuvai.jpg";
+import eyeBg from "@/assets/eye.jpg";
 
 
 // --- GLOBAL STYLES ---
@@ -637,43 +638,59 @@ function VisionSimulation() {
   const p = useTransform(scrollYProgress, [0, 1], [0, 1]);
   const reducedMotion = useReducedMotion();
 
-  // Sticky becomes visible at ~p=0.45 for 120vh section
-  const blur = useTransform(p, [0.42, 0.55, 0.68, 0.82, 0.95], [20, 12, 5, 1, 0]);
+  const blur = useTransform(p, [0.42, 0.55, 0.68, 0.82, 0.95], [25, 15, 6, 1, 0]);
   const tunnelRadius = useTransform(p, [0.42, 0.55, 0.70, 0.90], ["0%", "30%", "70%", "100%"]);
   const scotomaOpacity = useTransform(p, [0.42, 0.55, 0.70, 0.88], [1, 0.8, 0.2, 0]);
   const scotomaSize = useTransform(p, [0.42, 0.55, 0.70, 0.88], ["40%", "30%", "10%", "0%"]);
-  const blueTint = useTransform(p, [0.42, 0.55, 0.72, 0.92], [0.8, 0.5, 0.1, 0]);
-  const bgScale = useTransform(p, [0.42, 0.62, 0.92], [1.2, 1.05, 1]);
+  const darkOverlay = useTransform(p, [0.42, 0.55, 0.72, 0.92], [0.85, 0.65, 0.3, 0.1]);
+  const bgScale = useTransform(p, [0.42, 0.62, 0.92], [1.15, 1.05, 1]);
 
-  // Text appears when sticky is visible, with longer visibility window
   const text1Opacity = useTransform(p, [0.42, 0.52, 0.68], [0, 1, 0]);
   const text2Opacity = useTransform(p, [0.62, 0.72, 0.95], [0, 1, 1]);
   const text2Scale = useTransform(p, [0.62, 0.72, 0.95], [0.9, 1, 1]);
 
-  // ... rest stays the same
+  // Iris glow pulse
+  const irisGlow = useTransform(p, [0.42, 0.55, 0.70, 0.90], [0, 0.6, 0.3, 0]);
+
   return (
     <section ref={ref} className="relative h-[120vh] overflow-hidden">
+      {/* Eye background image */}
       <motion.div
-        className="absolute inset-[-15%] bg-cover bg-center"
+        className="absolute inset-[-10%] bg-cover bg-center"
         style={{
-          backgroundImage: `url(${bgNebula})`,
-          filter: `blur(${blur}px) brightness(0.8)`,
+          backgroundImage: `url(${eyeBg})`,
+          filter: `blur(${blur}px) brightness(0.7) saturate(1.2)`,
           scale: bgScale,
         }}
       />
+
+      {/* Dark overlay - simulates vision loss */}
       <motion.div
         className="absolute inset-0"
         style={{
-          background: "linear-gradient(180deg, oklch(0.2 0.1 140), oklch(0.15 0.05 160), oklch(0.2 0.1 140))",
-          opacity: blueTint,
+          background: "oklch(0.05 0.02 180)",
+          opacity: darkOverlay,
         }}
       />
+
+      {/* Warm/amber tint - simulates damaged retina */}
+      <motion.div
+        className="absolute inset-0 mix-blend-overlay"
+        style={{
+          background: "radial-gradient(ellipse at center, oklch(0.4 0.1 60 / 0.3), transparent 70%)",
+          opacity: irisGlow,
+        }}
+      />
+
+      {/* Tunnel vision effect */}
       <motion.div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: `radial-gradient(circle at center, transparent ${tunnelRadius}, oklch(0.05 0.02 180 / 0.9) ${tunnelRadius})`,
+          background: `radial-gradient(circle at center, transparent ${tunnelRadius}, oklch(0.05 0.02 180 / 0.95) ${tunnelRadius})`,
         }}
       />
+
+      {/* Central blind spot / scotoma */}
       <motion.div
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none"
         style={{
@@ -681,9 +698,19 @@ function VisionSimulation() {
           height: scotomaSize,
           background: "oklch(0.05 0.02 180)",
           opacity: scotomaOpacity,
-          boxShadow: "0 0 60px oklch(0.05 0.02 180 / 0.8)",
+          boxShadow: "0 0 80px oklch(0.05 0.02 180 / 0.9), inset 0 0 40px oklch(0.05 0.02 180 / 0.5)",
         }}
       />
+
+      {/* Vignette edges */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: "radial-gradient(ellipse at center, transparent 30%, oklch(0.02 0.01 180 / 0.8) 100%)",
+        }}
+      />
+
+      {/* Floating particles - simulate floaters in the eye */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden>
         {Array.from({ length: 30 }).map((_, i) => (
           <motion.div
@@ -692,59 +719,102 @@ function VisionSimulation() {
             style={{
               left: `${(i * 37 + 13) % 100}%`,
               top: `${(i * 53 + 7) % 100}%`,
-              width: `${3 + (i % 5) * 2}px`,
-              height: `${3 + (i % 5) * 2}px`,
-              background: "oklch(0.5 0.1 140 / 0.4)",
-              filter: "blur(2px)",
-              animation: !reducedMotion ? `dot-float ${3 + (i % 4)}s ease-in-out ${i * 0.2}s infinite` : undefined,
+              width: `${2 + (i % 5) * 2}px`,
+              height: `${2 + (i % 5) * 2}px`,
+              background: i % 3 === 0
+                ? "oklch(0.7 0.15 60 / 0.3)"
+                : "oklch(0.5 0.1 140 / 0.3)",
+              filter: "blur(1px)",
+              animation: !reducedMotion
+                ? `dot-float ${3 + (i % 4)}s ease-in-out ${i * 0.2}s infinite`
+                : undefined,
             }}
           />
         ))}
       </div>
-      <div className="absolute inset-0 grid-bg opacity-[0.1]" aria-hidden />
 
+      {/* Subtle grid overlay */}
+      <div className="absolute inset-0 grid-bg opacity-[0.05]" aria-hidden />
+
+      {/* === TEXT 1: Blurred vision === */}
       <motion.div
         className="absolute inset-0 flex items-center justify-center z-10 px-6"
         style={{ opacity: text1Opacity }}
       >
         <div className="text-center">
+          {/* Floating dots row */}
           <div className="mb-6 flex justify-center gap-1.5">
             {Array.from({ length: 24 }).map((_, i) => (
               <motion.div
                 key={i}
-                className="h-1 w-1 rounded-full bg-white/30"
+                className="h-1 w-1 rounded-full bg-white/20"
                 style={{
-                  animation: !reducedMotion ? `dot-float ${2 + (i % 3)}s ease-in-out ${i * 0.1}s infinite` : undefined,
+                  animation: !reducedMotion
+                    ? `dot-float ${2 + (i % 3)}s ease-in-out ${i * 0.1}s infinite`
+                    : undefined,
                 }}
               />
             ))}
           </div>
+
           <p className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white/90 leading-tight">
             This is how{" "}
             <span
               style={{
                 color: "oklch(0.8 0.2 140)",
-                animation: !reducedMotion ? "text-glow-pulse 3s ease-in-out infinite" : undefined,
+                animation: !reducedMotion
+                  ? "text-glow-pulse 3s ease-in-out infinite"
+                  : undefined,
               }}
             >
               285 million people
             </span>
-            <br />see the world.
+            <br />
+            see the world.
           </p>
-          <p className="mt-6 text-base sm:text-lg text-white/50 font-light tracking-wide">
+
+          <p className="mt-6 text-base sm:text-lg text-white/40 font-light tracking-wide">
             Blurred. Dim. With gaps in their vision.
           </p>
+
+          {/* Simulation indicators */}
+          <div className="mt-8 flex justify-center gap-4">
+            {[
+              { label: "Blur", value: "20px" },
+              { label: "Tunnel", value: "Active" },
+              { label: "Scotoma", value: "40%" },
+            ].map((item, i) => (
+              <div
+                key={item.label}
+                className="glass rounded-full px-3 py-1 flex items-center gap-1.5"
+              >
+                <div
+                  className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse"
+                  style={{ animationDelay: `${i * 0.3}s` }}
+                />
+                <span className="text-[9px] font-mono uppercase tracking-wider text-white/50">
+                  {item.label}
+                </span>
+                <span className="text-[9px] font-mono text-accent/70">
+                  {item.value}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </motion.div>
 
+      {/* === TEXT 2: ThirdEye restores clarity === */}
       <motion.div
         className="absolute inset-0 flex items-center justify-center z-10 px-6"
         style={{ opacity: text2Opacity, scale: text2Scale }}
       >
         <div className="text-center">
           <p className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-gradient leading-tight">
-            ThirdEye <span className="text-white/80">restores clarity.</span>
+            ThirdEye{" "}
+            <span className="text-white/80">restores clarity.</span>
           </p>
+
           <div className="mt-8 flex justify-center">
             <div
               className="h-px w-40"
@@ -754,21 +824,38 @@ function VisionSimulation() {
               }}
             />
           </div>
+
+          <p className="mt-6 text-sm text-muted-foreground/70 font-light tracking-wide max-w-md mx-auto">
+            Real-time depth perception, spatial audio, and AI guidance
+            <br />
+            help users navigate with confidence.
+          </p>
         </div>
       </motion.div>
 
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px overflow-hidden z-20">
+      {/* Bottom shimmer line */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px overflow-hidden z-20"
+      >
         <motion.div
           className="h-px w-full"
           style={{
-            background: "linear-gradient(90deg, transparent, oklch(0.7 0.2 140), transparent)",
-            animation: !reducedMotion ? "shimmer-line 2s linear infinite" : undefined,
+            background:
+              "linear-gradient(90deg, transparent, oklch(0.7 0.2 140), transparent)",
+            animation: !reducedMotion
+              ? "shimmer-line 2s linear infinite"
+              : undefined,
           }}
         />
       </div>
+
+      {/* Bottom fade to background */}
       <div
         className="absolute bottom-0 left-0 right-0 h-32 z-20 pointer-events-none"
-        style={{ background: "linear-gradient(to bottom, transparent, var(--color-background))" }}
+        style={{
+          background: "linear-gradient(to bottom, transparent, var(--color-background))",
+        }}
       />
     </section>
   );
@@ -1282,7 +1369,7 @@ function Features() {
         {selectedFeature !== null && (
           <FeatureModal
             key={selectedFeature}
-            feature={selected}
+            feature={selected!}
             isOpen={true}
             onClose={() => setSelectedFeature(null)}
           />
@@ -1804,44 +1891,78 @@ const floatingFrames = [
 } 
 function Demo() {
   const reducedMotion = useReducedMotion();
+
   return (
     <section id="demo" className="relative px-6 py-32">
-      <SectionHeader kicker="Live" title="See ThirdEye in action." sub="A glimpse of the AI engine narrating a real scene." />
+      <SectionHeader
+        kicker="Live"
+        title="See ThirdEye in action."
+        sub="A glimpse of the AI engine narrating a real scene."
+      />
+
       <div className="mx-auto max-w-6xl">
-        <TiltCard className="rounded-3xl glass-strong p-2" style={{ animation: !reducedMotion ? "glow-breathe 5s ease-in-out infinite" : undefined }}>
-          <div className="relative aspect-video overflow-hidden rounded-2xl bg-black">
-            <div aria-hidden className="absolute inset-0 grid-bg opacity-20 z-0" />
-            <div aria-hidden className="absolute inset-0 z-0" style={{ background: "radial-gradient(circle at center, rgba(0,255,200,0.15), transparent 70%)" }} />
-            <iframe
-              className="absolute inset-0 z-10 h-full w-full rounded-2xl"
-              src="https://www.youtube.com/embed/H2pspfl03rA?autoplay=1&mute=1&loop=1&playlist=H2pspfl03rA&controls=1&rel=0"
-              title="ThirdEye Demo"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-            <div className="pointer-events-none absolute inset-x-8 bottom-8 z-20 flex flex-wrap items-end gap-2">
-              {[
-                { text: "Person · 0.96", hasSound: false },
-                { text: "Stairs ahead · 3m", hasSound: true },
-                { text: "Sign: EXIT", hasSound: false },
-                { text: "Vehicle · left", hasSound: true },
-              ].map((t, i) => (
-                <motion.span
-                  key={t.text}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.3 + i * 0.2 }}
-                  className="rounded-full border border-cyan-400/50 bg-black/40 px-4 py-2 font-mono text-[10px] tracking-[0.2em] text-cyan-200 backdrop-blur-md flex items-center gap-2"
-                >
-                  {t.text}
-                  {t.hasSound && <SoundWaves count={3} color="oklch(0.8 0.15 180)" />}
-                </motion.span>
-              ))}
+        {/* Wrapper div for animation */}
+        <div
+          style={{
+            animation: !reducedMotion
+              ? "glow-breathe 5s ease-in-out infinite"
+              : undefined,
+          }}
+        >
+          <TiltCard className="rounded-3xl glass-strong p-2">
+            <div className="relative aspect-video overflow-hidden rounded-2xl bg-black">
+              <div
+                aria-hidden
+                className="absolute inset-0 grid-bg opacity-20 z-0"
+              />
+
+              <div
+                aria-hidden
+                className="absolute inset-0 z-0"
+                style={{
+                  background:
+                    "radial-gradient(circle at center, rgba(0,255,200,0.15), transparent 70%)",
+                }}
+              />
+
+              <iframe
+                className="absolute inset-0 z-10 h-full w-full rounded-2xl"
+                src="https://www.youtube.com/embed/H2pspfl03rA?autoplay=1&mute=1&loop=1&playlist=H2pspfl03rA&controls=1&rel=0"
+                title="ThirdEye Demo"
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+
+              <div className="pointer-events-none absolute inset-x-8 bottom-8 z-20 flex flex-wrap items-end gap-2">
+                {[
+                  { text: "Person · 0.96", hasSound: false },
+                  { text: "Stairs ahead · 3m", hasSound: true },
+                  { text: "Sign: EXIT", hasSound: false },
+                  { text: "Vehicle · left", hasSound: true },
+                ].map((t, i) => (
+                  <motion.span
+                    key={t.text}
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.3 + i * 0.2 }}
+                    className="rounded-full border border-cyan-400/50 bg-black/40 px-4 py-2 font-mono text-[10px] tracking-[0.2em] text-cyan-200 backdrop-blur-md flex items-center gap-2"
+                  >
+                    {t.text}
+
+                    {t.hasSound && (
+                      <SoundWaves
+                        count={3}
+                        color="oklch(0.8 0.15 180)"
+                      />
+                    )}
+                  </motion.span>
+                ))}
+              </div>
             </div>
-          </div>
-        </TiltCard>
+          </TiltCard>
+        </div>
       </div>
     </section>
   );

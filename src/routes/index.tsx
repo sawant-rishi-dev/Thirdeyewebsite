@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion, useScroll, useTransform, useReducedMotion, easeInOut,AnimatePresence } from "framer-motion";
+import { motion, useScroll, useTransform, useReducedMotion, easeInOut, AnimatePresence } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import {
   Mic, MapPin, ShieldAlert, ScanText, Coins, WifiOff, UserCheck, Compass,
@@ -10,14 +10,15 @@ import {
 import heroDevice from "@/assets/hero-device.png";
 import bgNebula from "@/assets/bg-nebula.jpg";
 import thirdeyelogo from "@/assets/thirdeyelogo.png";
+import gardenGif from "@/assets/garden.gif"; // 🌸 NEW: Garden image for blur simulation
 import { Particles } from "@/components/Particles";
 import { TiltCard } from "@/components/TiltCard";
 import { Counter } from "@/components/Counter";
 import profilePic from "@/assets/profile.jpg";
 import catalystPic from "@/assets/catalyst.jpg";
 import indiiaiPic from "@/assets/indiiai.jpg";
-import yuvaiPic from "@/assets/yuvai.jpg";
-import eyeBg from "@/assets/eye.jpg";
+import YUVAipic from "@/assets/yuvai-global.jpg";
+import eyeBg from "@/assets/A_cinematic_extreme_close_up_o.gif";
 
 
 // --- GLOBAL STYLES ---
@@ -366,269 +367,272 @@ function SectionHeader({ kicker, title, sub }: { kicker: string; title: string; 
   );
 }
 
-function ColorBlindnessSection() {
+// ============================================
+// 🌸 NEW: VISUAL IMPAIRMENT SIMULATION (GARDEN BLUR)
+// ============================================
+function VisualImpairmentSimulation() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const p = useTransform(scrollYProgress, [0, 0.85], [0, 1]);
+  const p = useTransform(scrollYProgress, [0, 1], [0, 1]);
   const reducedMotion = useReducedMotion();
 
-  // Shifted timings - sticky becomes visible at ~p=0.29, so start intro there
-  const protoOp = useTransform(p, [0.30, 0.40, 0.50, 0.58], [0, 1, 1, 0], { ease: easeInOut });
-  const deutoOp = useTransform(p, [0.48, 0.56, 0.64, 0.72], [0, 1, 1, 0], { ease: easeInOut });
-  const tritaOp = useTransform(p, [0.62, 0.70, 0.78, 0.84], [0, 1, 1, 0], { ease: easeInOut });
-  const achroOp = useTransform(p, [0.76, 0.82, 0.90, 0.96], [0, 1, 1, 0], { ease: easeInOut });
-
-  const flash = useTransform(p,
-    [0.30, 0.33, 0.46, 0.56, 0.58, 0.68, 0.72, 0.82, 0.84, 0.90, 0.93, 0.96],
-    [0, 0.1, 0, 0, 0.1, 0, 0, 0.1, 0, 0, 0.1, 0]
+  // ===== MAIN EFFECT: GARDEN BLUR =====
+  const gardenBlur = useTransform(p,
+    [0, 0.12, 0.30, 0.55, 0.78, 1],
+    [0, 0, 18, 38, 58, 0]
   );
 
-  const stripOp = useTransform(p, [0.28, 0.38, 0.92, 0.97], [0, 0.9, 0.9, 0]);
-  const badgeOp = useTransform(p, [0.32, 0.40, 0.88, 0.94], [0, 1, 1, 0]);
-  const scanlineOp = useTransform(p, [0.30, 0.38, 0.88, 0.95], [0, 0.03, 0.03, 0]);
+  // ===== SUPPORTING EFFECTS =====
+  const darkness = useTransform(p,
+    [0, 0.12, 0.30, 0.55, 0.78, 0.88, 1],
+    [0, 0, 0.25, 0.50, 0.72, 0.30, 0]
+  );
 
-  // Intro text appears when sticky is first visible
-  const introOp = useTransform(p, [0.20, 0.32, 0.45], [0, 1, 0]);
-  
-  // Condition labels synchronized with filter overlays
-  const protoLabelOp = useTransform(p, [0.35, 0.42, 0.52], [0, 1, 0]);
-  const deutoLabelOp = useTransform(p, [0.52, 0.58, 0.66], [0, 1, 0]);
-  const tritaLabelOp = useTransform(p, [0.66, 0.72, 0.80], [0, 1, 0]);
-  const achroLabelOp = useTransform(p, [0.80, 0.86, 0.93], [0, 1, 0]);
-  const finaleOp = useTransform(p, [0.94, 1], [0, 1]);
+  const vignetteOpacity = useTransform(p,
+    [0, 0.12, 0.30, 0.55, 0.78, 0.88, 1],
+    [0, 0, 0.20, 0.60, 0.88, 0.30, 0]
+  );
 
-  const [isSimulating, setIsSimulating] = useState(false);
-  useEffect(() => {
-    if (reducedMotion) return;
-    const unsubscribe = scrollYProgress.on("change", (latest) => {
-      const adjustedP = latest <= 0.85 ? latest / 0.85 : 1;
-      if (adjustedP > 0.30 && adjustedP < 0.92 && !isSimulating) {
-        setIsSimulating(true);
-        if ("vibrate" in navigator) navigator.vibrate(50);
-      } else if (adjustedP >= 0.92) {
-        setIsSimulating(false);
-      }
-    });
-    return () => unsubscribe();
-  }, [scrollYProgress, isSimulating, reducedMotion]);
+  const floatersOpacity = useTransform(p,
+    [0, 0.30, 0.55, 0.78, 0.88, 1],
+    [0, 0.8, 1, 1, 0.3, 0]
+  );
 
-  // ... rest of conditions and testColors stay the same
+  // ===== CONTENT OPACITY STATES =====
+  const introOpacity = useTransform(p, [0, 0.10, 0.15], [1, 1, 0]);
+  const mildBlurOpacity = useTransform(p, [0.18, 0.28, 0.32], [0, 1, 0]);
+  const moderateBlurOpacity = useTransform(p, [0.33, 0.50, 0.54], [0, 1, 0]);
+  const severeBlurOpacity = useTransform(p, [0.56, 0.72, 0.76], [0, 1, 0]);
+  const revealOpacity = useTransform(p, [0.84, 0.92], [0, 1]);
 
-  const conditions = [
-    {
-      op: protoLabelOp,
-      name: "PROTANOPIA",
-      sub: "Red-Green Blindness",
-      desc: "Reds appear as black or dark gray. Greens may look like reds or browns.",
-      filter: "#7d6b30",
-      braille: "⠠⠏⠗⠕⠹⠁⠝⠕⠏⠊⠁",
-    },
-    {
-      op: deutoLabelOp,
-      name: "DEUTERANOPIA",
-      sub: "Green-Red Blindness",
-      desc: "Greens and reds are confused. Most common type (6% of men).",
-      filter: "#8a7e42",
-      braille: "⠠⠙⠑⠥⠹⠑⠗⠁⠝⠕⠏⠊⠁",
-    },
-    {
-      op: tritaLabelOp,
-      name: "TRITANOPIA",
-      sub: "Blue-Yellow Blindness",
-      desc: "Blues look greenish. Yellows appear as light gray or white.",
-      filter: "#7a8f42",
-      braille: "⠠⠹⠗⠊⠹⠁⠝⠕⠏⠊⠁",
-    },
-    {
-      op: achroLabelOp,
-      name: "ACHROMATOPSIA",
-      sub: "Total Color Blindness",
-      desc: "No color perception. Only shades of gray (1 in 30,000 people).",
-      filter: "#808080",
-      braille: "⠠⠁⠉⠓⠗⠕⠍⠁⠹⠕⠏⠎⠊⠁",
-    },
-  ];
-
-  const testColors = [
-    { color: "#e63946", name: "Red", braille: "⠠⠗⠑⠙" },
-    { color: "#2a9d8f", name: "Green", braille: "⠠⠛⠗⠑⠑⠝" },
-    { color: "#264653", name: "Teal", braille: "⠠⠹⠑⠁⠇" },
-    { color: "#457b9d", name: "Blue", braille: "⠠⠃⠇⠥⠑" },
-    { color: "#e9c46a", name: "Yellow", braille: "⠠⠽⠑⠇⠇⠕⠺" },
-    { color: "#f4a261", name: "Orange", braille: "⠠⠕⠗⠁⠝⠛⠑" },
-    { color: "#d63384", name: "Pink", braille: "⠠⠏⠊⠝⠅" },
-    { color: "#7b2d8e", name: "Purple", braille: "⠠⠏⠥⠗⠏⠇⠑" },
-  ];
+  // ===== INDICATOR =====
+  const clarityPercent = useTransform(p,
+    [0, 0.12, 0.30, 0.55, 0.78, 0.92, 1],
+    [100, 100, 65, 42, 12, 75, 100]
+  );
+  const indicatorOpacity = useTransform(p, [0.10, 0.18, 0.80, 0.90], [0, 1, 1, 0]);
 
   return (
-    <>
-      {/* Color Filter Overlays */}
-      {conditions.map((c) => (
+    <section ref={ref} className="relative" style={{ height: "300vh" }}>
+      <div className="sticky top-0 h-screen overflow-hidden flex items-center justify-center">
+        
+        {/* ===== LAYER 1: GARDEN WITH BLUR ===== */}
         <motion.div
-          key={c.name}
-          aria-hidden
+          className="absolute inset-0 bg-cover bg-center"
           style={{
-            position: "fixed",
-            inset: 0,
-            background: c.filter,
-            mixBlendMode: c.name === "ACHROMATOPSIA" ? "saturation" : "color",
-            opacity: c.op,
-            pointerEvents: "none",
-            zIndex: 9999,
+            backgroundImage: `url(${gardenGif})`,
+            filter: gardenBlur,
+            transform: "scale(1.05)",
           }}
         />
-      ))}
 
-      {/* Transition Flash */}
-      <motion.div
-        aria-hidden
-        style={{
-          position: "fixed",
-          inset: 0,
-          background: "white",
-          opacity: flash,
-          pointerEvents: "none",
-          zIndex: 10000,
-        }}
-      />
+        {/* ===== LAYER 2: DARKNESS OVERLAY ===== */}
+        <motion.div
+          className="absolute inset-0 z-[2]"
+          style={{
+            background: "oklch(0.02 0.01 180)",
+            opacity: darkness,
+          }}
+        />
 
-      {/* Scanlines */}
-      <motion.div
-        aria-hidden
-        style={{
-          position: "fixed",
-          inset: 0,
-          pointerEvents: "none",
-          zIndex: 9998,
-          opacity: scanlineOp,
-          backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px)",
-          animation: !reducedMotion ? "scanline-scroll 0.8s linear infinite" : undefined,
-        }}
-      />
+        {/* ===== LAYER 3: VIGNETTE (TUNNEL VISION) ===== */}
+        <motion.div
+          className="absolute inset-0 pointer-events-none z-[3]"
+          style={{
+            background: "radial-gradient(circle at center, transparent 20%, oklch(0.02 0.01 180 / 0.98) 100%)",
+            opacity: vignetteOpacity,
+          }}
+        />
 
-      {/* Live Color Test Strip */}
-      <motion.div
-        className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10001] pointer-events-none"
-        style={{ opacity: stripOp }}
-      >
-        <div className="glass rounded-2xl px-6 py-4 backdrop-blur-md" style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.4)" }}>
-          <div className="mb-3 text-center">
-            <div className="flex justify-center gap-1 mb-2">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="h-1 w-1 rounded-full bg-white/30" style={{ animation: !reducedMotion ? `dot-float 2s ease-in-out ${i * 0.2}s infinite` : undefined }} />
+        {/* ===== LAYER 4: EYE FLOATERS ===== */}
+        <motion.div
+          className="absolute inset-0 pointer-events-none z-[4]"
+          style={{ opacity: floatersOpacity }}
+        >
+          {!reducedMotion && Array.from({ length: 35 }).map((_, i) => (
+            <div
+              key={i}
+              className="absolute rounded-full"
+              style={{
+                left: `${(i * 37 + 13) % 100}%`,
+                top: `${(i * 53 + 7) % 100}%`,
+                width: `${2 + (i % 5) * 2}px`,
+                height: `${2 + (i % 5) * 2}px`,
+                background: i % 3 === 0 ? "oklch(0.8 0.15 70 / 0.5)" : "oklch(0.7 0.1 200 / 0.4)",
+                filter: "blur(0.5px)",
+                animation: `dot-float ${3 + (i % 4)}s ease-in-out ${i * 0.15}s infinite`,
+              }}
+            />
+          ))}
+        </motion.div>
+
+        {/* ===== PHASE 1: INTRO - Clear Garden ===== */}
+        <motion.div 
+          className="absolute inset-0 flex items-center justify-center px-6 z-10"
+          style={{ opacity: introOpacity }}
+        >
+          <div className="text-center max-w-4xl">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-xs uppercase tracking-[0.3em] text-muted-foreground">
+              <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
+              Visual Impairment Awareness
+            </div>
+            
+            <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight mb-6">
+              Now imagine if<br/>
+              <span className="text-gradient">you're visually impaired.</span>
+            </h2>
+            
+            <p className="mt-6 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
+              285 million people worldwide live with low vision or blindness.
+              <br className="hidden sm:block"/>
+              Scroll down to experience how they see the world.
+            </p>
+
+            <div className="mt-8 flex justify-center">
+              <motion.div
+                animate={{ y: [0, 10, 0] }}
+                transition={{ duration: 3, repeat: Infinity }}
+                className="text-accent"
+              >
+                <ChevronRight className="h-6 w-6 rotate-90" />
+              </motion.div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* ===== PHASE 2-4: PROGRESSIVE BLUR STATES ===== */}
+        <motion.div 
+          className="absolute inset-0 flex items-center justify-center px-6 z-10"
+          style={{ 
+            opacity: mildBlurOpacity.get() > 0.5 ? mildBlurOpacity : 
+                   moderateBlurOpacity.get() > 0.5 ? moderateBlurOpacity : 
+                   severeBlurOpacity 
+          }}
+        >
+          <div className="text-center max-w-4xl">
+            <div className="mb-6 flex justify-center">
+              <div 
+                className="grid h-16 w-16 place-items-center rounded-full glass-strong neon-border"
+                style={{ animation: !reducedMotion ? "glow-breathe 3s ease-in-out infinite" : undefined }}
+              >
+                <EyeOff className="h-7 w-7 text-accent/70" />
+              </div>
+            </div>
+
+            <h3 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white/90 tracking-tight leading-none mb-4">
+              Everything becomes unclear
+            </h3>
+            
+            <p className="mt-4 text-base sm:text-lg text-white/50 max-w-lg mx-auto leading-relaxed">
+              Text blurs, faces become unrecognizable,<br/>
+              and simple tasks require immense effort.
+            </p>
+
+            {/* Snellen Chart Example */}
+            <div className="mt-8 font-mono text-white/40 text-sm sm:text-base md:text-lg tracking-widest select-none"
+                 style={{ lineHeight: '1.4', letterSpacing: '0.15em' }}>
+              <div className="text-xs mb-1 opacity-30">E F P T O Z</div>
+              <div className="text-sm sm:text-base mb-1 opacity-40">P E D F C D</div>
+              <div className="text-base sm:text-lg mb-1 opacity-70">E D F C Z P</div>
+              <div className="text-lg sm:text-xl opacity-90">F E L O P Z D</div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* ===== PHASE 5: REVEAL - ThirdEye Solution ===== */}
+        <motion.div 
+          className="absolute inset-0 flex items-center justify-center px-6 z-10"
+          style={{ opacity: revealOpacity }}
+        >
+          <div className="text-center max-w-4xl">
+            <div className="mb-6 flex justify-center gap-2">
+              {['bg-red-500', 'bg-orange-500', 'bg-yellow-500'].map((color, i) => (
+                <div 
+                  key={i}
+                  className={`h-3 w-3 rounded-full ${color} animate-pulse`}
+                  style={{ animationDelay: `${i * 0.2}s` }}
+                />
               ))}
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-white/40">Live Color Test</span>
-          </div>
-          <div className="flex gap-3">
-            {testColors.map((c) => (
-              <div key={c.name} className="flex flex-col items-center gap-2">
-                <div
-                  className="h-10 w-10 rounded-full border border-white/20 transition-all duration-300"
-                  style={{
-                    background: c.color,
-                    boxShadow: `0 0 12px ${c.color}50, inset 0 -2px 4px rgba(0,0,0,0.3)`,
-                    animation: !reducedMotion ? "color-dot-pulse 2.5s ease-in-out infinite" : undefined,
-                  }}
-                />
-                <span className="font-mono text-[8px] uppercase tracking-wider text-white/30">{c.name}</span>
-                <span className="text-[10px] text-white/20" aria-hidden="true">{c.braille}</span>
-              </div>
-            ))}
-          </div>
-          {isSimulating && (
-            <div className="mt-2 text-center">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-accent">Tactile Feedback Active</span>
-            </div>
-          )}
-        </div>
-      </motion.div>
 
-      {/* Condition Badge */}
-      <motion.div
-        className="fixed top-20 right-6 z-[10001] pointer-events-none"
-        style={{ opacity: badgeOp }}
-      >
-        <div className="glass rounded-xl px-4 py-3 backdrop-blur-md flex items-center gap-3">
-          <div className="h-2 w-2 rounded-full bg-white/40 animate-pulse" />
-          <div>
-            <div className="font-mono text-[8px] uppercase tracking-[0.3em] text-white/30">Simulating</div>
-            <div className="font-mono text-[11px] tracking-wider text-white/80" id="cb-badge-text">
-              {conditions.find(c => c.op.get() > 0.5)?.name || "—"}
+            <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-gradient leading-tight mb-6">
+              ThirdEye restores clarity
+            </h2>
+
+            <p className="mt-6 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
+              AI-powered depth perception, spatial audio, and intelligent guidance
+              <br className="hidden sm-block"/>
+              help users navigate with confidence and independence.
+            </p>
+
+            <div className="mt-8 flex justify-center gap-4 flex-wrap">
+              <a href="#features" 
+                 className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-primary-foreground hover:glow transition-all"
+                 style={{ background: "var(--gradient-neon)" }}>
+                <Sparkles className="h-4 w-4" /> Explore Features
+              </a>
             </div>
           </div>
-        </div>
-      </motion.div>
+        </motion.div>
 
-      {/* Main Section */}
-      <section ref={ref} className="relative" style={{ height: "250vh" }}>
-        <div className="sticky top-0 h-screen flex items-center justify-center overflow-hidden">
-          {/* Intro */}
-          <motion.div className="absolute inset-0 flex items-center justify-center px-6" style={{ opacity: introOp }}>
-            <div className="text-center max-w-3xl">
-              <div className="mb-6 flex justify-center">
-                <div className="grid h-16 w-16 place-items-center rounded-full glass-strong neon-border">
-                  <EyeOff className="h-7 w-7 text-accent/70" />
+        {/* ===== CLARITY INDICATOR (Fixed Bottom) ===== */}
+        <motion.div
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10001] pointer-events-none"
+          style={{ opacity: indicatorOpacity }}
+        >
+          <div className="glass rounded-2xl px-6 py-4 backdrop-blur-md min-w-[340px]"
+               style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.4)" }}>
+            
+            <div className="flex items-center justify-between mb-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/40">
+                Vision Clarity
+              </span>
+              <motion.span 
+                className="font-mono text-sm text-accent font-bold"
+              >
+                {useTransform(clarityPercent, (v) => `${Math.round(v)}%`)}
+              </motion.span>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="h-2 overflow-hidden rounded-full bg-white/10 mb-4">
+              <motion.div 
+                className="h-full rounded-full"
+                style={{ 
+                  width: clarityPercent,
+                  background: "var(--gradient-neon)",
+                  boxShadow: "0 0 16px var(--cyan)",
+                }}
+              />
+            </div>
+
+            {/* Test Cards */}
+            <div className="flex justify-center gap-3">
+              {[
+                { color: '#ef4444', label: 'RED' },
+                { color: '#22c55e', label: 'GREEN' },
+                { color: '#3b82f6', label: 'BLUE' },
+                { type: 'text', label: 'TEXT' }
+              ].map((item, i) => (
+                <div key={i} className="flex flex-col items-center gap-1">
+                  <div 
+                    className="w-11 h-11 rounded-xl border border-white/20 flex items-center justify-center"
+                    style={{ background: item.color ? `${item.color}40` : 'rgba(255,255,255,0.1)' }}
+                  >
+                    {item.type === 'text' 
+                      ? <span className="text-base font-bold text-white/70">Aa</span>
+                      : <div className="w-6 h-6 rounded-full" style={{ background: item.color }} />
+                    }
+                  </div>
+                  <span className="text-[7px] font-mono text-white/30 tracking-wider">{item.label}</span>
                 </div>
-              </div>
-              <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
-                Now imagine if
-                <br />
-                <span className="text-gradient">the world lost its colors.</span>
-              </h2>
-              <p className="mt-6 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
-                300 million people worldwide have color blindness. Scroll to experience how they see.
-              </p>
+              ))}
             </div>
-          </motion.div>
+          </div>
+        </motion.div>
 
-          {/* Condition Labels */}
-          {conditions.map((c) => (
-            <motion.div
-              key={c.name}
-              className="absolute inset-0 flex items-center justify-center px-6"
-              style={{ opacity: c.op }}
-            >
-              <div className="text-center">
-                <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.5em] text-white/30">
-                  Color Vision Deficiency
-                </div>
-                <h3 className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-bold text-white/90 tracking-tight leading-none">
-                  {c.name}
-                </h3>
-                <div className="mt-2 font-mono text-sm text-white/40 tracking-wider">{c.sub}</div>
-                <p className="mt-6 text-base sm:text-lg text-white/50 max-w-lg mx-auto">{c.desc}</p>
-              </div>
-            </motion.div>
-          ))}
-
-          {/* Finale */}
-          <motion.div className="absolute inset-0 flex items-center justify-center px-6" style={{ opacity: finaleOp }}>
-            <div className="text-center max-w-3xl">
-              <div className="mb-6 flex justify-center gap-1">
-                {testColors.slice(0, 3).map((c, i) => (
-                  <div
-                    key={c.name}
-                    className="h-3 w-3 rounded-full"
-                    style={{
-                      background: c.color,
-                      boxShadow: `0 0 12px ${c.color}60`,
-                      animation: !reducedMotion ? `color-dot-pulse 2s ease-in-out ${i * 0.3}s infinite` : undefined,
-                    }}
-                  />
-                ))}
-              </div>
-              <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-gradient leading-tight">
-                ThirdEye sees <span className="text-white/80">beyond color.</span>
-              </h2>
-              <p className="mt-6 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
-                Our AI uses depth, texture, and spatial audio to guide users—no color required.
-              </p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }
 
@@ -690,7 +694,7 @@ function VisionSimulation() {
         }}
       />
 
-      {/* Central blind spot / scotoma */}
+      {/* Central blind spot / scotoma
       <motion.div
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none"
         style={{
@@ -700,7 +704,7 @@ function VisionSimulation() {
           opacity: scotomaOpacity,
           boxShadow: "0 0 80px oklch(0.05 0.02 180 / 0.9), inset 0 0 40px oklch(0.05 0.02 180 / 0.5)",
         }}
-      />
+      /> */}
 
       {/* Vignette edges */}
       <div
@@ -806,7 +810,7 @@ function VisionSimulation() {
 
       {/* === TEXT 2: ThirdEye restores clarity === */}
       <motion.div
-        className="absolute inset-0 flex items-center justify-center z-10 px-6"
+        className="absolute inset-0 flex items-center justify-center z-15 px-6"
         style={{ opacity: text2Opacity, scale: text2Scale }}
       >
         <div className="text-center">
@@ -820,7 +824,7 @@ function VisionSimulation() {
               className="h-px w-40"
               style={{
                 background: "var(--gradient-neon)",
-                boxShadow: "0 0 20px oklch(0.7 0.2 140)",
+                boxShadow: "0 0 40px oklch(0.7 0.2 140)",
               }}
             />
           </div>
@@ -1608,9 +1612,11 @@ function Research() {
 function Achievements() {
   const reducedMotion = useReducedMotion();
 
+// Inside the Achievements component
+
 const floatingFrames = [
   {
-    src: "yuvai-global.jpg",    // ← changed from "/yuvai-global.jpg"
+    src: YUVAipic, // ❌ Wrong: src: "YUVAipic"  ✅ Correct: src: YUVAipic
     label: "YUVAi Global",
     icon: Trophy,
     x: 195,
@@ -1622,7 +1628,7 @@ const floatingFrames = [
     floatDuration: 5,
   },
   {
-    src: catalystPic,    // ← changed from "/catalyst.jpg"
+    src: catalystPic, // ❌ Wrong: src: "catalystPic"  ✅ Correct: src: catalystPic
     label: "CATALYST Winner",
     icon: Award,
     x: -30,
@@ -1634,7 +1640,7 @@ const floatingFrames = [
     floatDuration: 4.5,
   },
   {
-    src: indiiaiPic,     // ← changed from "/indiiai.jpg"
+    src: indiiaiPic, // ❌ Wrong: src: "indiiaiPic"  ✅ Correct: src: indiiaiPic
     label: "IndiaAI Summit",
     icon: Building2,
     x: -50,
@@ -1889,6 +1895,7 @@ const floatingFrames = [
     </section>
   );
 } 
+
 function Demo() {
   const reducedMotion = useReducedMotion();
 
@@ -2373,7 +2380,7 @@ function Index() {
           <Features />
           <HowItWorks />
           <Impact />
-          <ColorBlindnessSection />
+          <VisualImpairmentSimulation /> {/* 🌸 NEW: Garden Blur Simulation */}
           <VisionSimulation />
           <Research />
           <Achievements />

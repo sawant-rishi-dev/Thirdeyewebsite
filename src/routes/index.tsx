@@ -18,7 +18,7 @@ import profilePic from "@/assets/profile.jpg";
 import catalystPic from "@/assets/catalyst.jpg";
 import indiiaiPic from "@/assets/indiiai.jpg";
 import YUVAipic from "@/assets/yuvai-global.jpg";
-import eyeBg from "@/assets/eye.mp4";
+import eyeBg from "@/assets/eye.gif";
 
 
 // --- GLOBAL STYLES ---

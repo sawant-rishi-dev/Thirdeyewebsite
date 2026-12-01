@@ -117,6 +117,19 @@ export const Route =
           href: "/logo.png",
         },
       ],
+
+      scripts: [
+        {
+          src: "https://www.googletagmanager.com/gtag/js?id=G-8C0H4CHLX5",
+          async: true,
+        },
+        {
+          children: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-8C0H4CHLX5');`,
+        },
+      ],
     }),
 
     shellComponent: RootShell,

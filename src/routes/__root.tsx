@@ -96,13 +96,16 @@ export const Route =
           content: "ThirdEye AI Vision Assistance Platform",
         },
         { name: "author", content: "ThirdEye" },
+        { name: "robots", content: "index, follow" },
+        { property: "og:site_name", content: "ThirdEye" },
+        { property: "og:locale", content: "en_US" },
         { property: "og:title", content: "ThirdEye" },
         {
           property: "og:description",
           content: "ThirdEye AI Vision Assistance Platform",
         },
         { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary" },
+        { name: "twitter:card", content: "summary_large_image" },
       ],
 
       links: [
@@ -114,6 +117,10 @@ export const Route =
         // FAVICON
         {
           rel: "icon",
+          href: "/logo.png",
+        },
+        {
+          rel: "apple-touch-icon",
           href: "/logo.png",
         },
       ],

@@ -2271,10 +2271,18 @@ function Footer() {
           </span>
           <span className="text-foreground group-hover:text-accent transition-colors duration-300">THIRDEYE</span>
         </a>
-        <div className="flex items-center gap-2">
-          <Eye className="h-3 w-3 text-accent/50" />
-          <span>© 2026 ThirdEye · AI assistive technology for the visually impaired.</span>
-          <Eye className="h-3 w-3 text-accent/50" />
+        <div className="flex flex-col items-center gap-1 text-center sm:items-end sm:text-right">
+          <div className="flex items-center gap-2">
+            <Eye className="h-3 w-3 text-accent/50" />
+            <span>© 2026 ThirdEye · AI assistive technology for the visually impaired.</span>
+            <Eye className="h-3 w-3 text-accent/50" />
+          </div>
+          <span className="text-[11px] tracking-wide text-muted-foreground/80">
+            thirdeye.<span className="font-semibold text-accent">fun</span> —{" "}
+            <strong className="text-foreground/90">F</strong>unctional ·{" "}
+            <strong className="text-foreground/90">U</strong>ser ·{" "}
+            <strong className="text-foreground/90">N</strong>avigation
+          </span>
         </div>
       </div>
     </footer>
@@ -2400,14 +2408,77 @@ function Index() {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ThirdEye — AI Vision Assistance for the Visually Impaired" },
-      { name: "description", content: "ThirdEye is an AI-powered smart cane that empowers the visually impaired with real-time scene understanding, navigation, and voice guidance." },
-      { property: "og:title", content: "ThirdEye — AI Vision Assistance" },
-      { property: "og:description", content: "AI-powered vision assistance with real-time object detection, voice guidance, and navigation for the blind and visually impaired." },
+      { title: "ThirdEye — Functional User Navigation (thirdeye.fun) | AI Vision Assistance" },
+      {
+        name: "description",
+        content:
+          "ThirdEye (thirdeye.fun) — Functional User Navigation: an AI-powered smart cane that empowers the visually impaired with real-time scene understanding, offline SLAM navigation, OCR text reading, currency detection, and voice guidance.",
+      },
+      {
+        name: "keywords",
+        content:
+          "ThirdEye, thirdeye.fun, Functional User Navigation, AI smart cane, assistive technology, visually impaired, blind navigation, AI vision assistance, LiDAR cane, OCR text reader, currency detection, Guardian Connect",
+      },
+      { name: "robots", content: "index, follow" },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://thirdeye.fun/" },
+      { property: "og:site_name", content: "ThirdEye — Functional User Navigation" },
+      { property: "og:title", content: "ThirdEye — Functional User Navigation (thirdeye.fun)" },
+      {
+        property: "og:description",
+        content:
+          "Functional User Navigation powered by AI: smart cane with real-time object detection, offline SLAM navigation, OCR text reading, and voice guidance for the visually impaired.",
+      },
+      { property: "og:image", content: "https://thirdeye.fun/logo.png" },
+      { property: "og:image:alt", content: "ThirdEye — Functional User Navigation logo" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "ThirdEye — Functional User Navigation (thirdeye.fun)" },
+      {
+        name: "twitter:description",
+        content:
+          "Functional User Navigation powered by AI: smart cane with real-time object detection, offline SLAM navigation, OCR text reading, and voice guidance for the visually impaired.",
+      },
+      { name: "twitter:image", content: "https://thirdeye.fun/logo.png" },
       { name: "theme-color", content: "oklch(0.45 0.15 180)" },
     ],
     links: [
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "canonical", href: "https://thirdeye.fun/" },
+      { rel: "icon", href: "/logo.png", type: "image/png" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              name: "ThirdEye",
+              alternateName: "ThirdEye — Functional User Navigation",
+              url: "https://thirdeye.fun",
+              logo: "https://thirdeye.fun/logo.png",
+            },
+            {
+              "@type": "WebSite",
+              name: "ThirdEye — Functional User Navigation",
+              alternateName: "thirdeye.fun",
+              url: "https://thirdeye.fun",
+            },
+            {
+              "@type": "Product",
+              name: "ThirdEye AI Smart Cane",
+              description:
+                "Functional User Navigation (F.U.N.) — AI-powered smart cane with LiDAR, ultrasonic, and IR sensor fusion, offline SLAM navigation, OCR text reading, currency detection, and Guardian Connect for the visually impaired.",
+              brand: {
+                "@type": "Brand",
+                name: "ThirdEye",
+              },
+              image: "https://thirdeye.fun/logo.png",
+              url: "https://thirdeye.fun/",
+            },
+          ],
+        }),
+      },
     ],
   }),
   component: Index,
